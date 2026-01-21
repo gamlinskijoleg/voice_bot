@@ -22,7 +22,11 @@ model = WhisperModel("large-v3", device="cuda")
 
 def thinking_wrapper(handler):
     async def wrapped(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        # Send "thinking..."
+        if not update.message:
+            return
+        if not update.message.voice and not update.message.video_note:
+            return
+
         thinking_msg = await context.bot.send_message(
             chat_id=update.effective_chat.id,
             text="🤔 Думаю...",
@@ -30,16 +34,13 @@ def thinking_wrapper(handler):
         )
 
         try:
-            # handler must return the transcribed text
             text = await handler(update, context)
         finally:
-            # Always try to delete "thinking..."
             await context.bot.delete_message(
                 chat_id=update.effective_chat.id,
                 message_id=thinking_msg.message_id,
             )
 
-        # Send final reply
         await context.bot.send_message(
             chat_id=update.effective_chat.id,
             text=text,
@@ -49,7 +50,7 @@ def thinking_wrapper(handler):
     return wrapped
 
 
-# --- HANDLER ---
+# --- VOICE HANDLER ---
 @thinking_wrapper
 async def voice_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     voice = update.message.voice
@@ -72,6 +73,7 @@ async def voice_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> s
     return text
 
 
+# --- VIDEO NOTES HANDLER ---
 @thinking_wrapper
 async def video_note_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     video_note = update.message.video_note
