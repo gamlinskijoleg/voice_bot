@@ -15,7 +15,7 @@ AudioSegment.converter = FFMPEG_BIN
 
 # --- Model ---
 print("Start...")
-model = WhisperModel("large-v3", device="cuda")
+model = WhisperModel("medium", device="cpu")
 
 
 async def thinking_wrapper(update: Update, context: ContextTypes.DEFAULT_TYPE, handler=None) -> str:
@@ -101,8 +101,13 @@ async def voice_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 # --- MAIN ---
-app = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
-app.add_handler(CommandHandler("voice", voice_command))
+def main() -> None:
+    app = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
+    app.add_handler(CommandHandler("voice", voice_command))
 
-print("Bot is running locally (faster-whisper)...")
-app.run_polling()
+    print("Bot is running locally (faster-whisper)...")
+    app.run_polling()
+
+
+if __name__ == "__main__":
+    main()
